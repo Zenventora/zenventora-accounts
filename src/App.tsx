@@ -30,9 +30,15 @@ const returnTo = safeReturnOrigin(accountParams.get("returnTo"));
 const postLogoutTo = safeReturnOrigin(accountParams.get("postLogoutTo"));
 const forceSignout = accountParams.get("signout") === "1";
 const accountWebsite = returnTo || postLogoutTo || (productContext ? PRODUCT_ORIGINS[productContext] : MAIN_SITE);
-const signupWebsite = productContext === "emenu"
-  ? "https://zenventora.in/emenu/signup.html"
-  : "https://zenventora.in/signup.html";
+const signupWebsite = (() => {
+  if (productContext === "emenu") return "https://zenventora.in/emenu/signup.html";
+  const url = new URL("https://zenventora.in/signup.html");
+  if (productContext) url.searchParams.set("product", productContext);
+  if (returnTo) url.searchParams.set("returnTo", returnTo);
+  const requestedPlan = accountParams.get("plan");
+  if (requestedPlan && ["free", "standard"].includes(requestedPlan.toLowerCase())) url.searchParams.set("plan", requestedPlan.toLowerCase());
+  return url.toString();
+})();
 function authRedirectUrl(flow = activeProductFlow) {
   const url = new URL(flow === "signup" ? "https://accounts.zenventora.in/signup" : "https://accounts.zenventora.in/login");
   if (returnTo) url.searchParams.set("returnTo", returnTo);
