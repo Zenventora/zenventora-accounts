@@ -14,6 +14,7 @@ const PRODUCT_ORIGINS: Record<string,string> = {
   siteradar: "https://siteradar.zenventora.in",
   vadix: "https://vadix.onrender.com",
 };
+const HANDOFF_ONLY_ORIGINS: string[] = ["https://pos.zenventora.in"];
 const accountParams = new URLSearchParams(window.location.search);
 const requestedProduct = (accountParams.get("product") || "").trim().toLowerCase();
 const productContext = Object.prototype.hasOwnProperty.call(PRODUCT_ORIGINS, requestedProduct) ? requestedProduct : null;
@@ -22,7 +23,7 @@ function safeReturnOrigin(value:string|null) {
   if (!value) return null;
   try {
     const parsed = new URL(value);
-    const allowed = [MAIN_SITE, ...Object.values(PRODUCT_ORIGINS)];
+    const allowed = [MAIN_SITE, ...Object.values(PRODUCT_ORIGINS), ...HANDOFF_ONLY_ORIGINS];
     return allowed.includes(parsed.origin) ? parsed.toString() : null;
   } catch { return null; }
 }
