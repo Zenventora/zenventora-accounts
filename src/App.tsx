@@ -117,6 +117,7 @@ export default function App() {
   const switchView=(v:View)=>{if(productContext==="emenu"&&(v==="signup"||v==="signin"))activeProductFlow=v==="signup"?"signup":"signin";setNotice(null);setPassword("");setView(v);};
   const switchTab=(v:Tab)=>{setNotice(null);setTab(v);setEditing(false);setMobileNav(false);};
 
+  if(forceSignout)return <AuthShell><div className="config-card"><h1>Signing out...</h1></div></AuthShell>;
   if(!supabaseConfigured)return <AuthShell><div className="config-card"><Brand/><p className="eyebrow">SETUP REQUIRED</p><h1>Connect your account service</h1><p>Add the Supabase project URL and publishable key to Render, then redeploy.</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_ANON_KEY</code></div></AuthShell>;
   if(session&&view==="dashboard")return <AccountShell session={session} tab={tab} setTab={switchTab} notice={notice} clearNotice={()=>setNotice(null)} mobileNav={mobileNav} setMobileNav={setMobileNav} logout={logout}>
     {tab==="profile"&&<ProfilePanel session={session} fullName={fullName} setFullName={setFullName} company={company} setCompany={setCompany} phone={phone} setPhone={setPhone} editing={editing} setEditing={setEditing} onSave={saveProfile} loading={loading}/>}
