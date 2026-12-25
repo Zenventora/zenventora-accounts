@@ -39,6 +39,30 @@
     }, targetOrigin);
   }
 
+  // Safari-safe first-party return: this page runs on the Accounts origin,
+  // so Supabase's persisted session is readable without third-party iframe storage.
+  async function completeFirstPartyReturn() {
+    const returnValue = new URLSearchParams(window.location.search).get("returnTo");
+    if (!returnValue) return;
+    let target;
+    try { target = new URL(returnValue); } catch { return; }
+    if (!["https://zenventora.in", "https://www.zenventora.in",
+          "https://emenu.zenventora.in", "https://siteradar.zenventora.in",
+          "https://vadix.zenventora.in"].includes(target.origin)) return;
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      target.hash = new URLSearchParams({
+        type: "account_handoff",
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token
+      }).toString();
+    }
+    window.location.replace(target.toString());
+  }
+  if (new URLSearchParams(window.location.search).has("returnTo")) {
+    void completeFirstPartyReturn();
+  }
+
   const initialOrigin = parentOrigin();
   if (initialOrigin) sendSession(initialOrigin);
 
